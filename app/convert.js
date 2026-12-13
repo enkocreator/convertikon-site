@@ -136,10 +136,14 @@ function feetPlain(mm, mode) {
 function formatUnit(unit, mm, mode) {
   if (mm == null) return '';
   if (unit === 'ft') return feetMarked(mm, mode);
-  // MM shows whole millimetres, decimals cut off (1828.8 -> 1828). Display only:
-  // the other fields still convert from the exact length. The tiny nudge keeps
-  // float noise (1904.9999999998 for 6'-3") from dropping a whole millimetre.
-  if (unit === 'mm') return String(Math.floor(mm + 1e-6));
+  // MM shows whole millimetres, rounded to the nearest (12" = 304.8 -> 305; Elizabeth,
+  // 12 Dec 2026 — until 2.2.1 decimals were cut off, 304). Display only: the other
+  // fields still convert from the exact length. The tiny nudge keeps float noise
+  // (1.4999999999 for a typed 1.5) from rounding the wrong way at exactly .5.
+  if (unit === 'mm') return String(Math.round(mm + 1e-6));
+  // CM: one decimal, made from the rounded millimetres so it always agrees with MM
+  // (305 mm -> 30.5 cm, never 30.48; Elizabeth, 13 Dec 2026). Trailing .0 trimmed.
+  if (unit === 'cm') return trimNum(Math.round(mm + 1e-6) / 10, 1);
   const v = mm / FACTORS[unit];
   if (unit === 'in' && mode === 'FRAC') return fracIn(v);
   return trimNum(v, 3);
